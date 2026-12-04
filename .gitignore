@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Large source and generated datasets
+data/raw/NF-ToN-IoT-v2.csv
+data/processed/*.parquet
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

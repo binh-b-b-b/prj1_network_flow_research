@@ -1,0 +1,38 @@
+{
+    "summary": {
+        "Experiment": "E0b_ClassWeight",
+        "Model_Type": "ExtraTreesClassifier",
+        "Class_Weight": "balanced",
+        "Accuracy": 0.9564089017443405,
+        "Macro_F1 (Test)": 0.8564081776240858,
+        "Weighted_F1 (Test)": 0.9583010409239616,
+        "Train_Macro_F1": 0.8594387713759615,
+        "Val_Macro_F1": 0.8550019272007316,
+        "Overfit_Gap (Train-Val)": 0.004436844175229826,
+        "Train_Time_Sec": 682.628532409668,
+        "Predict_Time_Sec": 10.409218072891235,
+        "Peak_RAM_MB": 285.19921875,
+        "Model_RAM_Delta_MB": 0.0
+    },
+    "model_params": {
+        "bootstrap": false,
+        "ccp_alpha": 0.0,
+        "class_weight": "balanced",
+        "criterion": "gini",
+        "max_depth": 25,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    }
+}
