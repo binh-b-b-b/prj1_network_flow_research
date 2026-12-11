@@ -21,3 +21,13 @@ data/processed/*.parquet
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Notebooks 04-07
+notebooks/04_rus_experiment.ipynb
+notebooks/05_brf_experiment.ipynb
+notebooks/06_final_evaluation.ipynb
+notebooks/07_feature_importance.ipynb
+results/week5/
+results/week6/
+results/week7/
+results/week8/

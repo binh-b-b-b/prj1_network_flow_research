@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NF-ToN-IoT-v2 Research Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">NF</div>
+        <div>
+          <h1>Network Flow</h1>
+          <span>NF-ToN-IoT-v2 Research</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <div class="nav-group-label">Tổng quan &amp; Dữ liệu</div>
+        <button class="nav-item active" data-tab="overview"><span class="dot"></span>Tổng quan dự án</button>
+        <button class="nav-item" data-tab="eda"><span class="dot"></span>Dữ liệu &amp; EDA (Tuần 2–3)</button>
+
+        <div class="nav-group-label">Kết quả từng mô hình</div>
+        <button class="nav-item" data-tab="e0"><span class="dot"></span>E0 — Baseline</button>
+        <button class="nav-item" data-tab="e0b"><span class="dot"></span>E0b — Class Weighting</button>
+        <button class="nav-item" data-tab="e1"><span class="dot"></span>E1 — Random Under-Sampling</button>
+
+        <div class="nav-group-label">Đối chiếu &amp; Giải thích</div>
+        <button class="nav-item" data-tab="compare"><span class="dot"></span>So sánh các Model</button>
+        <button class="nav-item" data-tab="evaluation"><span class="dot"></span>Độ ổn định &amp; Phân tích lỗi</button>
+        <button class="nav-item" data-tab="features"><span class="dot"></span>Feature Importance (RQ3)</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Tổng quan kết quả nghiên cứu</h2>
+          <p id="pageSubtitle">Phát hiện xâm nhập đa lớp trên 16,94 triệu luồng mạng NF-ToN-IoT-v2</p>
+        </div>
+        <div class="topbar-badges">
+          <span class="badge badge-blue">41 NetFlow v2 Features</span>
+          <span class="badge badge-purple">10 Attack Classes</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Hiệu năng tổng thể trên tập Test (3.388.100 mẫu)</h3>
+              <span class="card-tag">E0 vs E0b vs E1</span>
+            </div>
+            <div class="chart-box"><canvas id="overviewBarChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Thời gian huấn luyện (giây)</h3>
+              <span class="card-tag">E1 nhanh gấp ~9.1x</span>
+            </div>
+            <div class="chart-box"><canvas id="overviewTimeChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Tóm tắt phát hiện chính theo câu hỏi nghiên cứu (RQ1–RQ3)</h3>
+          </div>
+          <div class="findings-grid">
+            <div class="finding-box">
+              <span class="finding-label">RQ1 — Hiệu năng Baseline &amp; Lớp hiếm</span>
+              <p><strong>E0 (Baseline)</strong> đạt Macro-F1 = <code>0.9028</code>, Accuracy = <code>96.48%</code>. Hai lớp hiếm <code>backdoor</code> (F1 = 0.9979) và <code>ransomware</code> (F1 = 0.9816) đạt kết quả rất cao ngay từ Baseline; nút thắt nằm ở <code>mitm</code> và <code>injection</code>.</p>
+            </div>
+            <div class="finding-box">
+              <span class="finding-label">RQ2 — Class Weighting (E0b) vs RUS (E1)</span>
+              <p><strong>E0b (class_weight='balanced')</strong> tụt Macro-F1 xuống <code>0.8564</code> do bùng nổ báo động giả ở <code>mitm</code> (Precision 0.9796 → 0.0723). <strong>E1 (RUS cap=250k)</strong> giữ nguyên Macro-F1 = <code>0.9027</code> và giảm thời gian huấn luyện từ <code>444.9s</code> xuống <code>48.6s</code>.</p>
+            </div>
+            <div class="finding-box">
+              <span class="finding-label">RQ3 — Đặc trưng NetFlow v2 quan trọng</span>
+              <p>Cả Impurity và Permutation Importance đều xác nhận nhóm đặc trưng cửa sổ TCP &amp; giao thức như <code>TCP_WIN_MAX_OUT</code>, <code>TCP_WIN_MAX_IN</code>, <code>L7_PROTO</code>, <code>L4_DST_PORT</code> và <code>DNS_QUERY_TYPE</code> có tác động lớn nhất.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EDA & DATA SETUP -->
+      <section class="tab-panel" id="tab-eda">
+        <div class="card">
+          <div class="card-header">
+            <h3>Thiết lập dữ liệu &amp; Tiền xử lý cố định (Áp dụng chung cho E0, E0b, E1)</h3>
+            <span class="card-tag">Tuần 2 &amp; Tuần 3</span>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-item"><span>Bộ dữ liệu</span><strong>NF-ToN-IoT-v2 (16.940.496 dòng)</strong></div>
+            <div class="spec-item"><span>Số đặc trưng đầu vào</span><strong>41 cột hành vi NetFlow v2</strong></div>
+            <div class="spec-item"><span>Tỷ lệ chia (Stratified Split)</span><strong>70% Train / 10% Val / 20% Test</strong></div>
+            <div class="spec-item"><span>Kích thước từng tập</span><strong>11.858.346 / 1.694.050 / 3.388.100</strong></div>
+            <div class="spec-item"><span>Random Seed cố định</span><strong>42</strong></div>
+            <div class="spec-item"><span>Mô hình lõi (Backbone)</span><strong>ExtraTreesClassifier</strong></div>
+            <div class="spec-item"><span>Cột đã loại bỏ (4 cột)</span><strong>Label, Attack, IPV4_SRC_ADDR, IPV4_DST_ADDR</strong></div>
+            <div class="spec-item"><span>Quy tắc làm sạch</span><strong>inf/-inf → NaN → 0; giữ nguyên outliers &amp; duplicates</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Phân bố 10 lớp trong bộ dữ liệu NF-ToN-IoT-v2</h3>
+            <div class="toggle-group">
+              <button class="btn-sm active" id="btnEdaLinear">Tuyến tính</button>
+              <button class="btn-sm" id="btnEdaLog">Log10</button>
+            </div>
+          </div>
+          <div class="chart-box chart-tall"><canvas id="edaDistChart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng thống kê mất cân bằng lớp (Imbalance Ratio)</h3>
+            <span class="card-tag">3 lớp hiếm (&lt; 0.5%): backdoor, mitm, ransomware</span>
+          </div>
+          <div class="table-wrap"><table id="edaTable"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: E0 BASELINE -->
+      <section class="tab-panel" id="tab-e0">
+        <div class="card">
+          <div class="card-header">
+            <h3>Thiết lập dữ liệu &amp; Siêu tham số huấn luyện — E0 (Baseline)</h3>
+            <span class="card-tag">Tuần 4 · class_weight = None</span>
+          </div>
+          <div class="spec-grid" id="e0SpecGrid"></div>
+        </div>
+
+        <div class="kpi-grid" id="e0KpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Precision / Recall / F1 theo từng lớp — E0 (Baseline)</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="e0PerClassChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Confusion Matrix — E0 Baseline (Nhấn để phóng to)</h3>
+            </div>
+            <div class="figure-preview" id="e0CmFigure"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng chi tiết hiệu năng 10 lớp trên tập Test — E0</h3>
+          </div>
+          <div class="table-wrap"><table id="e0Table"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: E0b CLASS WEIGHTING -->
+      <section class="tab-panel" id="tab-e0b">
+        <div class="card">
+          <div class="card-header">
+            <h3>Thiết lập dữ liệu &amp; Siêu tham số huấn luyện — E0b (Class Weighting)</h3>
+            <span class="card-tag">Tuần 4 · class_weight = 'balanced'</span>
+          </div>
+          <div class="spec-grid" id="e0bSpecGrid"></div>
+        </div>
+
+        <div class="kpi-grid" id="e0bKpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Precision / Recall / F1 theo từng lớp — E0b (Class Weighting)</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="e0bPerClassChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Confusion Matrix — E0b Class Weighting (Nhấn để phóng to)</h3>
+            </div>
+            <div class="figure-preview" id="e0bCmFigure"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng chi tiết 10 lớp &amp; Chênh lệch so với E0 (Δ Precision / Δ Recall / Δ F1)</h3>
+          </div>
+          <div class="table-wrap"><table id="e0bTable"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: E1 RUS -->
+      <section class="tab-panel" id="tab-e1">
+        <div class="card">
+          <div class="card-header">
+            <h3>Thiết lập dữ liệu &amp; Siêu tham số huấn luyện — E1 (Random Under-Sampling)</h3>
+            <span class="card-tag">Tuần 5 · RUS chỉ áp dụng trên tập Train</span>
+          </div>
+          <div class="spec-grid" id="e1SpecGrid"></div>
+        </div>
+
+        <div class="kpi-grid" id="e1KpiGrid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Confusion Matrix — E1 Random Under-Sampling (Nhấn để phóng to)</h3>
+            </div>
+            <div class="figure-preview" id="e1CmFigure"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Biểu đồ E1 (RUS) trên 3 lớp hiếm (Nhấn để phóng to)</h3>
+            </div>
+            <div class="figure-preview" id="e1RareFigure"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Khảo sát ngưỡng cắt RUS trên tập Validation</h3>
+            <span class="card-tag">Tối ưu: Cap = 250.000</span>
+          </div>
+          <div class="table-wrap"><table id="rusTuningTable"></table></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Số lượng mẫu tập Train trước và sau RUS (Cap = 250.000)</h3>
+            </div>
+            <div class="table-wrap"><table id="rusCountsTable"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Precision / Recall / F1 theo từng lớp — E1 (RUS)</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="e1PerClassChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng chi tiết hiệu năng 10 lớp trên tập Test — E1 (RUS)</h3>
+          </div>
+          <div class="table-wrap"><table id="e1Table"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: COMPARE MODELS -->
+      <section class="tab-panel" id="tab-compare">
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng so sánh tổng hợp 3 chiến lược cốt lõi (E0, E0b, E1)</h3>
+            <span class="card-tag">Cùng tập Test cố định 3.388.100 mẫu</span>
+          </div>
+          <div class="table-wrap"><table id="overallTable"></table></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>So sánh F1-Score theo từng lớp: E0 vs E0b vs E1</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="perClassF1Chart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>So sánh Recall 3 lớp hiếm: E0 vs E0b vs E1</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="rareRecallCompareChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Đối chiếu chi tiết Precision / Recall / F1 từng lớp giữa E0 – E0b – E1</h3>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="filterRareOnly" /> Chỉ hiển thị 3 lớp hiếm
+            </label>
+          </div>
+          <div class="table-wrap"><table id="perClassTable"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: EVALUATION -->
+      <section class="tab-panel" id="tab-evaluation">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Kiểm tra độ ổn định E1 (3 giá trị Seed)</h3>
+              <span class="card-tag" id="stabilitySummaryTag"></span>
+            </div>
+            <div class="table-wrap"><table id="stabilityTable"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Per-class PR-AUC (One-vs-Rest — Test Set)</h3>
+            </div>
+            <div class="chart-box"><canvas id="prAucChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Top 15 cặp nhầm lẫn phổ biến nhất</h3>
+              <span class="card-tag">Off-diagonal Errors</span>
+            </div>
+            <div class="table-wrap"><table id="confusionPairsTable"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Confusion Matrix chuẩn hóa theo hàng (Nhấn để phóng to)</h3>
+            </div>
+            <div class="figure-preview" id="finalCmPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: FEATURE IMPORTANCE -->
+      <section class="tab-panel" id="tab-features">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Top 10 Impurity-based Feature Importance</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="impurityChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Top 10 Permutation Importance (Validation Sample)</h3>
+            </div>
+            <div class="chart-box chart-tall"><canvas id="permChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Biểu đồ gốc Top 10 Impurity Feature Importance (Nhấn để phóng to)</h3>
+          </div>
+          <div class="figure-preview figure-narrow" id="top10FiFigure"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Danh mục đầy đủ 41 đặc trưng NetFlow v2 &amp; ý nghĩa kỹ thuật</h3>
+            <input type="search" id="featureSearch" class="search-input" placeholder="Tìm tên hoặc mô tả đặc trưng..." />
+          </div>
+          <div class="table-wrap"><table id="featuresTable"></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img id="lightboxImg" src="" alt="Biểu đồ phóng to" />
+    <p id="lightboxCaption"></p>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
