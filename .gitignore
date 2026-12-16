@@ -22,12 +22,7 @@ data/processed/*.parquet
 Thumbs.db
 desktop.ini
 
-# Notebooks 04-07
-notebooks/04_rus_experiment.ipynb
-notebooks/05_brf_experiment.ipynb
-notebooks/06_final_evaluation.ipynb
-notebooks/07_feature_importance.ipynb
+# Large model files & experiment outputs
+*.joblib
 results/week5/
-results/week6/
 results/week7/
-results/week8/

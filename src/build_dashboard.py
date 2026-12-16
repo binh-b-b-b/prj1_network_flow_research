@@ -75,9 +75,6 @@ def main():
         "stability_e1": read_csv_records("results/week6_7/E1_stability_3_seeds.csv"),
         "pr_auc": read_csv_records("results/week7/final_per_class_pr_auc.csv"),
         "confusion_pairs": read_csv_records("results/week7/top_15_confusion_pairs.csv"),
-        "feature_importance": read_csv_records("results/week8/feature_importance_all_41.csv"),
-        "permutation_importance": read_csv_records("results/week8/permutation_importance_val_sample.csv"),
-        "rare_misclassified": read_csv_records("results/week8/rare_class_misclassified_samples.csv"),
         "figures": {
             "cm_e0": copy_figure(
                 "results/week4/confusion_matrix_E0.png",
@@ -98,10 +95,6 @@ def main():
             "final_cm": copy_figure(
                 "results/week7/final_confusion_matrix_normalized.png",
                 "final_confusion_matrix_normalized.png",
-            ),
-            "top10_fi": copy_figure(
-                "results/week8/top10_impurity_feature_importance.png",
-                "top10_impurity_feature_importance.png",
             ),
         },
     }

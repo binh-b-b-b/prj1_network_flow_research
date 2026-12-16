@@ -26,9 +26,8 @@
     e0: ["E0 — Baseline (ExtraTreesClassifier)", "Huấn luyện trên toàn bộ 11.858.346 mẫu Train không cân bằng lại lớp"],
     e0b: ["E0b — Class Weighting (Balanced)", "Gán trọng số nghịch đảo tần suất lớp (class_weight='balanced') trên tập Train"],
     e1: ["E1 — Random Under-Sampling (RUS)", "Cắt giảm các lớp đa số trên tập Train (Cap = 250.000 mẫu/lớp, Seed = 42)"],
-    compare: ["So sánh các Model (E0 – E0b – E1)", "Đối chiếu toàn diện hiệu năng, độ nhạy lớp hiếm và tốc độ huấn luyện"],
-    evaluation: ["Độ ổn định & Phân tích lỗi (Tuần 6–7)", "Kiểm tra 3 seed, PR-AUC (One-vs-Rest), Confusion Matrix và các cặp nhầm lẫn"],
-    features: ["Feature Importance & Giải thích (Tuần 8)", "Impurity vs Permutation Importance trên 41 đặc trưng NetFlow v2"]
+    compare: ["So sánh các Model (E0 – E0b – E1)", "Đối chiếu toàn diện hiệu năng, độ nhạy lớp hiếm và tốc độ huấn luyện (RQ2)"],
+    evaluation: ["Độ ổn định & Phân tích lỗi (RQ3)", "Kiểm tra 3 seed, PR-AUC (One-vs-Rest), Confusion Matrix và các lớp thường bị phân loại sai"]
   };
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -470,55 +469,4 @@
     </tbody>`;
 
   mountFigure("finalCmPreview", D.figures.final_cm, "Normalized Confusion Matrix — Test Set (3.388.100 mẫu)");
-
-  // =========================================================================
-  // 8. FEATURE IMPORTANCE
-  // =========================================================================
-  const fi = D.feature_importance || [];
-  const top10Fi = fi.slice(0, 10);
-  new Chart(document.getElementById("impurityChart"), {
-    type: "bar",
-    data: {
-      labels: top10Fi.map((r) => r.Feature),
-      datasets: [{ label: "Impurity Importance", data: top10Fi.map((r) => r.Impurity_Importance), backgroundColor: "#38bdf8" }]
-    },
-    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
-  });
-
-  const perm = (D.permutation_importance || []).slice(0, 10);
-  new Chart(document.getElementById("permChart"), {
-    type: "bar",
-    data: {
-      labels: perm.map((r) => r.Feature),
-      datasets: [{ label: "Permutation Importance (Mean)", data: perm.map((r) => r.Perm_Importance_Mean), backgroundColor: "#34d399" }]
-    },
-    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
-  });
-
-  mountFigure("top10FiFigure", D.figures.top10_fi, "Top 10 Impurity-based Feature Importance (NetFlow v2)");
-
-  const permMap = Object.fromEntries((D.permutation_importance || []).map((r) => [r.Feature, r.Perm_Importance_Mean]));
-  function renderFeaturesTable(q = "") {
-    const query = q.trim().toLowerCase();
-    const filtered = fi.filter((r) =>
-      !query ||
-      String(r.Feature || "").toLowerCase().includes(query) ||
-      String(r.Description || "").toLowerCase().includes(query)
-    );
-    document.getElementById("featuresTable").innerHTML = `
-      <thead><tr><th>#</th><th>Đặc trưng NetFlow v2</th><th class="num">Impurity</th><th class="num">Permutation</th><th>Mô tả kỹ thuật</th></tr></thead>
-      <tbody>
-        ${filtered.map((r, i) => `
-          <tr>
-            <td class="num">${i + 1}</td>
-            <td><code>${r.Feature}</code></td>
-            <td class="num">${fmtDec(r.Impurity_Importance, 5)}</td>
-            <td class="num">${fmtDec(permMap[r.Feature], 5)}</td>
-            <td style="white-space:normal">${r.Description || "—"}</td>
-          </tr>
-        `).join("")}
-      </tbody>`;
-  }
-  renderFeaturesTable();
-  document.getElementById("featureSearch").oninput = (e) => renderFeaturesTable(e.target.value);
 })();

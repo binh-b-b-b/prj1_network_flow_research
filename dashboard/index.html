@@ -31,10 +31,9 @@
         <button class="nav-item" data-tab="e0b"><span class="dot"></span>E0b — Class Weighting</button>
         <button class="nav-item" data-tab="e1"><span class="dot"></span>E1 — Random Under-Sampling</button>
 
-        <div class="nav-group-label">Đối chiếu &amp; Giải thích</div>
+        <div class="nav-group-label">Đối chiếu &amp; Phân tích lỗi</div>
         <button class="nav-item" data-tab="compare"><span class="dot"></span>So sánh các Model</button>
-        <button class="nav-item" data-tab="evaluation"><span class="dot"></span>Độ ổn định &amp; Phân tích lỗi</button>
-        <button class="nav-item" data-tab="features"><span class="dot"></span>Feature Importance (RQ3)</button>
+        <button class="nav-item" data-tab="evaluation"><span class="dot"></span>Độ ổn định &amp; Phân tích lỗi (RQ3)</button>
       </nav>
     </aside>
 
@@ -78,16 +77,16 @@
           </div>
           <div class="findings-grid">
             <div class="finding-box">
-              <span class="finding-label">RQ1 — Hiệu năng Baseline &amp; Lớp hiếm</span>
-              <p><strong>E0 (Baseline)</strong> đạt Macro-F1 = <code>0.9028</code>, Accuracy = <code>96.48%</code>. Hai lớp hiếm <code>backdoor</code> (F1 = 0.9979) và <code>ransomware</code> (F1 = 0.9816) đạt kết quả rất cao ngay từ Baseline; nút thắt nằm ở <code>mitm</code> và <code>injection</code>.</p>
+              <span class="finding-label">RQ1 — Đặc điểm dữ liệu &amp; Phân bố lớp</span>
+              <p>Tập dữ liệu <code>16.940.496</code> luồng mạng mất cân bằng rất mạnh (IR tối đa <code>1.780,87</code>). Xác định 3 lớp hiếm (&lt; 0,5%): <code>backdoor</code> (16.809), <code>mitm</code> (7.723) và <code>ransomware</code> (3.425).</p>
             </div>
             <div class="finding-box">
-              <span class="finding-label">RQ2 — Class Weighting (E0b) vs RUS (E1)</span>
-              <p><strong>E0b (class_weight='balanced')</strong> tụt Macro-F1 xuống <code>0.8564</code> do bùng nổ báo động giả ở <code>mitm</code> (Precision 0.9796 → 0.0723). <strong>E1 (RUS cap=250k)</strong> giữ nguyên Macro-F1 = <code>0.9027</code> và giảm thời gian huấn luyện từ <code>444.9s</code> xuống <code>48.6s</code>.</p>
+              <span class="finding-label">RQ2 — Ảnh hưởng Class Weighting (E0b) vs RUS (E1)</span>
+              <p><strong>E0 (Baseline)</strong> đạt Macro-F1 = <code>0.9028</code>. <strong>E0b (class_weight='balanced')</strong> tụt xuống <code>0.8564</code> do báo động giả bùng nổ ở <code>mitm</code> (Precision 0.9796 → 0.0723). <strong>E1 (RUS cap=250k)</strong> giữ nguyên Macro-F1 = <code>0.9027</code> và tăng tốc huấn luyện gấp <code>9.1x</code> (48.6s).</p>
             </div>
             <div class="finding-box">
-              <span class="finding-label">RQ3 — Đặc trưng NetFlow v2 quan trọng</span>
-              <p>Cả Impurity và Permutation Importance đều xác nhận nhóm đặc trưng cửa sổ TCP &amp; giao thức như <code>TCP_WIN_MAX_OUT</code>, <code>TCP_WIN_MAX_IN</code>, <code>L7_PROTO</code>, <code>L4_DST_PORT</code> và <code>DNS_QUERY_TYPE</code> có tác động lớn nhất.</p>
+              <span class="finding-label">RQ3 — Những lớp nào thường bị phân loại sai?</span>
+              <p>Phân tích Confusion Matrix &amp; PR-AUC cho thấy <strong>lớp hiếm ≠ lớp khó</strong>: <code>backdoor</code> (F1 = 0.9979) và <code>ransomware</code> (F1 = 0.9816) nhận diện rất tốt, trong khi lỗi tập trung ở <code>mitm</code> (PR-AUC = 0.3934, hay nhầm sang <code>dos</code>/<code>Benign</code>), <code>injection ↔ xss</code>, <code>Benign → scanning</code> và <code>dos → xss</code>.</p>
             </div>
           </div>
         </div>
@@ -335,40 +334,6 @@
             </div>
             <div class="figure-preview" id="finalCmPreview"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- TAB 8: FEATURE IMPORTANCE -->
-      <section class="tab-panel" id="tab-features">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Top 10 Impurity-based Feature Importance</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="impurityChart"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Top 10 Permutation Importance (Validation Sample)</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="permChart"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Biểu đồ gốc Top 10 Impurity Feature Importance (Nhấn để phóng to)</h3>
-          </div>
-          <div class="figure-preview figure-narrow" id="top10FiFigure"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Danh mục đầy đủ 41 đặc trưng NetFlow v2 &amp; ý nghĩa kỹ thuật</h3>
-            <input type="search" id="featureSearch" class="search-input" placeholder="Tìm tên hoặc mô tả đặc trưng..." />
-          </div>
-          <div class="table-wrap"><table id="featuresTable"></table></div>
         </div>
       </section>
     </main>
