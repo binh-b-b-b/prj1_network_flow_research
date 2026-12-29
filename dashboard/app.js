@@ -1,7 +1,7 @@
 (function () {
   const D = window.DASHBOARD_DATA;
   if (!D) {
-    document.body.innerHTML = "<p style='padding:32px;color:#fff'>Không tìm thấy data.js. Hãy chạy <code>python src/build_dashboard.py</code>.</p>";
+    document.body.innerHTML = "<p style='padding:32px'>Không tìm thấy data.js. Hãy chạy <code>python src/build_dashboard.py</code>.</p>";
     return;
   }
 
@@ -14,10 +14,6 @@
     const v = Number(n);
     return (v >= 0 ? "+" : "") + v.toFixed(4);
   };
-
-  Chart.defaults.color = "#cbd5e1";
-  Chart.defaults.borderColor = "rgba(148,163,184,0.16)";
-  Chart.defaults.font.family = "'Inter', sans-serif";
 
   // Navigation
   const tabMeta = {
@@ -75,9 +71,28 @@
       <div class="kpi-card">
         <div class="kpi-label">${k.label}</div>
         <div class="kpi-value">${k.value}</div>
-        <div class="kpi-sub ${k.cls || ""}">${k.sub}</div>
+        <div class="kpi-sub">${k.sub}</div>
       </div>
     `).join("");
+  }
+
+  function renderOverallTable(tableId, rows) {
+    document.getElementById(tableId).innerHTML = `
+      <thead><tr><th>Thí nghiệm</th><th>Mô hình</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th class="num">Weighted-F1</th><th class="num">Val Macro-F1</th><th class="num">Train (s)</th><th class="num">Predict (s)</th></tr></thead>
+      <tbody>
+        ${rows.map((r) => `
+          <tr>
+            <td><strong>${r.Experiment}</strong></td>
+            <td>${r.Model_Type}</td>
+            <td class="num">${fmtDec(r.Accuracy)}</td>
+            <td class="num"><strong>${fmtDec(r["Macro_F1 (Test)"])}</strong></td>
+            <td class="num">${fmtDec(r["Weighted_F1 (Test)"])}</td>
+            <td class="num">${fmtDec(r.Val_Macro_F1)}</td>
+            <td class="num">${fmtDec(r.Train_Time_Sec, 1)}</td>
+            <td class="num">${fmtDec(r.Predict_Time_Sec, 2)}</td>
+          </tr>
+        `).join("")}
+      </tbody>`;
   }
 
   // Common datasets
@@ -102,9 +117,7 @@
     };
   });
 
-  // =========================================================================
   // 1. OVERVIEW
-  // =========================================================================
   const speedup = e0.Train_Time_Sec && e1.Train_Time_Sec ? (e0.Train_Time_Sec / e1.Train_Time_Sec).toFixed(1) : "—";
   renderKpis("kpiGrid", [
     { label: "Tổng số luồng mạng", value: "16.94M", sub: "Train 11.86M · Val 1.69M · Test 3.39M" },
@@ -112,61 +125,10 @@
     { label: "Accuracy cao nhất (E0)", value: fmtPct(e0.Accuracy), sub: `E1 RUS: ${fmtPct(e1.Accuracy)}` },
     { label: "Tốc độ huấn luyện E1", value: `${fmtDec(e1.Train_Time_Sec, 1)}s`, sub: `Nhanh gấp ${speedup}x so với E0 (${fmtDec(e0.Train_Time_Sec, 1)}s)` }
   ]);
+  renderOverallTable("overviewTable", overall);
 
-  new Chart(document.getElementById("overviewBarChart"), {
-    type: "bar",
-    data: {
-      labels: overall.map((r) => r.Experiment),
-      datasets: [
-        { label: "Accuracy", data: overall.map((r) => r.Accuracy), backgroundColor: "#38bdf8" },
-        { label: "Macro-F1 (Test)", data: overall.map((r) => r["Macro_F1 (Test)"]), backgroundColor: "#818cf8" },
-        { label: "Weighted-F1", data: overall.map((r) => r["Weighted_F1 (Test)"]), backgroundColor: "#34d399" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0.75, max: 1.0 } } }
-  });
-
-  new Chart(document.getElementById("overviewTimeChart"), {
-    type: "bar",
-    data: {
-      labels: overall.map((r) => r.Experiment),
-      datasets: [{ label: "Train Time (s)", data: overall.map((r) => r.Train_Time_Sec), backgroundColor: ["#64748b", "#f87171", "#34d399"] }]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
-
-  // =========================================================================
-  // 2. EDA & DATA SETUP
-  // =========================================================================
+  // 2. EDA
   const eda = D.eda_distribution || [];
-  let edaChart;
-  function renderEdaChart(isLog) {
-    if (edaChart) edaChart.destroy();
-    edaChart = new Chart(document.getElementById("edaDistChart"), {
-      type: "bar",
-      data: {
-        labels: eda.map((r) => r.Attack_Class),
-        datasets: [{
-          label: isLog ? "Số mẫu (Log10)" : "Số mẫu (Tuyến tính)",
-          data: eda.map((r) => r.Sample_Count),
-          backgroundColor: eda.map((r) => RARE.has(r.Attack_Class) ? "#f87171" : "#38bdf8")
-        }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { type: isLog ? "logarithmic" : "linear" } } }
-    });
-  }
-  renderEdaChart(false);
-  document.getElementById("btnEdaLinear").onclick = (e) => {
-    e.target.classList.add("active");
-    document.getElementById("btnEdaLog").classList.remove("active");
-    renderEdaChart(false);
-  };
-  document.getElementById("btnEdaLog").onclick = (e) => {
-    e.target.classList.add("active");
-    document.getElementById("btnEdaLinear").classList.remove("active");
-    renderEdaChart(true);
-  };
-
   document.getElementById("edaTable").innerHTML = `
     <thead><tr><th>Lớp tấn công</th><th class="num">Số mẫu</th><th class="num">Tỷ lệ (%)</th><th class="num">Imbalance Ratio</th><th>Nhóm quy mô</th></tr></thead>
     <tbody>
@@ -181,9 +143,7 @@
       `).join("")}
     </tbody>`;
 
-  // =========================================================================
   // 3. E0 — BASELINE
-  // =========================================================================
   const pE0 = cfgE0.model_params || {};
   renderSpecs("e0SpecGrid", [
     ["Mô hình", "ExtraTreesClassifier"],
@@ -199,19 +159,7 @@
     { label: "Thời gian Train / Predict", value: `${fmtDec(e0.Train_Time_Sec, 1)}s`, sub: `Predict 3.39M mẫu: ${fmtDec(e0.Predict_Time_Sec, 2)}s` },
     { label: "Peak RAM", value: `${fmtDec(e0.Peak_RAM_MB, 1)} MB`, sub: "Ổn định dưới giới hạn 16 GB" }
   ]);
-  new Chart(document.getElementById("e0PerClassChart"), {
-    type: "bar",
-    data: {
-      labels: mergedPC.map((r) => r.Class),
-      datasets: [
-        { label: "Precision", data: mergedPC.map((r) => r.E0_P), backgroundColor: "#38bdf8" },
-        { label: "Recall", data: mergedPC.map((r) => r.E0_R), backgroundColor: "#fbbf24" },
-        { label: "F1-Score", data: mergedPC.map((r) => r.E0_F1), backgroundColor: "#34d399" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1.05 } } }
-  });
-  mountFigure("e0CmFigure", D.figures.cm_e0 || D.figures.cm_e0_e0b, "Confusion Matrix — E0 (Baseline)");
+  mountFigure("e0CmFigure", D.figures.cm_e0, "Confusion Matrix — E0 (Baseline)");
   document.getElementById("e0Table").innerHTML = `
     <thead><tr><th>Lớp</th><th class="num">Support (Test)</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1-Score</th></tr></thead>
     <tbody>
@@ -226,9 +174,7 @@
       `).join("")}
     </tbody>`;
 
-  // =========================================================================
   // 4. E0b — CLASS WEIGHTING
-  // =========================================================================
   const pE0b = cfgE0b.model_params || {};
   renderSpecs("e0bSpecGrid", [
     ["Mô hình", "ExtraTreesClassifier"],
@@ -239,24 +185,12 @@
     ["Random Seed", `${pE0b.random_state || 42}`]
   ]);
   renderKpis("e0bKpiGrid", [
-    { label: "Macro-F1 (Test)", value: fmtDec(e0b["Macro_F1 (Test)"]), sub: `Giảm ${(e0b["Macro_F1 (Test)"] - e0["Macro_F1 (Test)"]).toFixed(4)} so với E0`, cls: "neg" },
-    { label: "Accuracy (Test)", value: fmtPct(e0b.Accuracy), sub: `Weighted-F1: ${fmtDec(e0b["Weighted_F1 (Test)"])}`, cls: "warn" },
-    { label: "Thời gian Train / Predict", value: `${fmtDec(e0b.Train_Time_Sec, 1)}s`, sub: `Predict 3.39M mẫu: ${fmtDec(e0b.Predict_Time_Sec, 2)}s`, cls: "warn" },
-    { label: "Điểm nghẽn chính", value: "mitm", sub: "Precision 0.0723 dù Recall tăng lên 0.4896", cls: "neg" }
+    { label: "Macro-F1 (Test)", value: fmtDec(e0b["Macro_F1 (Test)"]), sub: `Giảm ${(e0b["Macro_F1 (Test)"] - e0["Macro_F1 (Test)"]).toFixed(4)} so với E0` },
+    { label: "Accuracy (Test)", value: fmtPct(e0b.Accuracy), sub: `Weighted-F1: ${fmtDec(e0b["Weighted_F1 (Test)"])}` },
+    { label: "Thời gian Train / Predict", value: `${fmtDec(e0b.Train_Time_Sec, 1)}s`, sub: `Predict 3.39M mẫu: ${fmtDec(e0b.Predict_Time_Sec, 2)}s` },
+    { label: "Điểm nghẽn chính", value: "mitm", sub: "Precision 0.0723 dù Recall tăng lên 0.4896" }
   ]);
-  new Chart(document.getElementById("e0bPerClassChart"), {
-    type: "bar",
-    data: {
-      labels: mergedPC.map((r) => r.Class),
-      datasets: [
-        { label: "Precision", data: mergedPC.map((r) => r.E0b_P), backgroundColor: "#38bdf8" },
-        { label: "Recall", data: mergedPC.map((r) => r.E0b_R), backgroundColor: "#fbbf24" },
-        { label: "F1-Score", data: mergedPC.map((r) => r.E0b_F1), backgroundColor: "#f87171" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1.05 } } }
-  });
-  mountFigure("e0bCmFigure", D.figures.cm_e0b || D.figures.cm_e0_e0b, "Confusion Matrix — E0b (Class Weighting)");
+  mountFigure("e0bCmFigure", D.figures.cm_e0b, "Confusion Matrix — E0b (Class Weighting)");
   document.getElementById("e0bTable").innerHTML = `
     <thead><tr><th>Lớp</th><th class="num">Support</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1-Score</th><th class="num">Δ Precision</th><th class="num">Δ Recall</th><th class="num">Δ F1</th></tr></thead>
     <tbody>
@@ -267,16 +201,14 @@
           <td class="num">${fmtDec(r.E0b_P)}</td>
           <td class="num">${fmtDec(r.E0b_R)}</td>
           <td class="num"><strong>${fmtDec(r.E0b_F1)}</strong></td>
-          <td class="num ${r.Delta_P < 0 ? "neg" : "pos"}">${fmtDelta(r.Delta_P)}</td>
-          <td class="num ${r.Delta_R < 0 ? "neg" : "pos"}">${fmtDelta(r.Delta_R)}</td>
-          <td class="num ${r.Delta_F1 < 0 ? "neg" : "pos"}">${fmtDelta(r.Delta_F1)}</td>
+          <td class="num">${fmtDelta(r.Delta_P)}</td>
+          <td class="num">${fmtDelta(r.Delta_R)}</td>
+          <td class="num">${fmtDelta(r.Delta_F1)}</td>
         </tr>
       `).join("")}
     </tbody>`;
 
-  // =========================================================================
   // 5. E1 — RANDOM UNDER-SAMPLING (RUS)
-  // =========================================================================
   const pE1 = cfgE1.model_params || {};
   renderSpecs("e1SpecGrid", [
     ["Mô hình", "ExtraTreesClassifier + RandomUnderSampler"],
@@ -324,19 +256,6 @@
       `).join("")}
     </tbody>`;
 
-  new Chart(document.getElementById("e1PerClassChart"), {
-    type: "bar",
-    data: {
-      labels: mergedPC.map((r) => r.Class),
-      datasets: [
-        { label: "Precision", data: mergedPC.map((r) => r.E1_P), backgroundColor: "#38bdf8" },
-        { label: "Recall", data: mergedPC.map((r) => r.E1_R), backgroundColor: "#fbbf24" },
-        { label: "F1-Score", data: mergedPC.map((r) => r.E1_F1), backgroundColor: "#34d399" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1.05 } } }
-  });
-
   document.getElementById("e1Table").innerHTML = `
     <thead><tr><th>Lớp</th><th class="num">Support (Test)</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1-Score</th></tr></thead>
     <tbody>
@@ -351,53 +270,9 @@
       `).join("")}
     </tbody>`;
 
-  // =========================================================================
-  // 6. COMPARE MODELS (E0 - E0b - E1)
-  // =========================================================================
-  document.getElementById("overallTable").innerHTML = `
-    <thead><tr><th>Thí nghiệm</th><th>Mô hình</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th class="num">Weighted-F1</th><th class="num">Val Macro-F1</th><th class="num">Train (s)</th><th class="num">Predict (s)</th></tr></thead>
-    <tbody>
-      ${overall.map((r) => `
-        <tr>
-          <td><strong>${r.Experiment}</strong></td>
-          <td>${r.Model_Type}</td>
-          <td class="num">${fmtDec(r.Accuracy)}</td>
-          <td class="num"><strong>${fmtDec(r["Macro_F1 (Test)"])}</strong></td>
-          <td class="num">${fmtDec(r["Weighted_F1 (Test)"])}</td>
-          <td class="num">${fmtDec(r.Val_Macro_F1)}</td>
-          <td class="num">${fmtDec(r.Train_Time_Sec, 1)}</td>
-          <td class="num">${fmtDec(r.Predict_Time_Sec, 2)}</td>
-        </tr>
-      `).join("")}
-    </tbody>`;
-
-  new Chart(document.getElementById("perClassF1Chart"), {
-    type: "bar",
-    data: {
-      labels: mergedPC.map((r) => r.Class),
-      datasets: [
-        { label: "E0 Baseline", data: mergedPC.map((r) => r.E0_F1), backgroundColor: "#38bdf8" },
-        { label: "E0b ClassWeight", data: mergedPC.map((r) => r.E0b_F1), backgroundColor: "#f87171" },
-        { label: "E1 RUS", data: mergedPC.map((r) => r.E1_F1), backgroundColor: "#34d399" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1.05 } } }
-  });
-
+  // 6. COMPARE MODELS
+  renderOverallTable("overallTable", overall);
   const rarePC = mergedPC.filter((r) => RARE.has(r.Class));
-  new Chart(document.getElementById("rareRecallCompareChart"), {
-    type: "bar",
-    data: {
-      labels: rarePC.map((r) => r.Class),
-      datasets: [
-        { label: "E0 Recall", data: rarePC.map((r) => r.E0_R), backgroundColor: "#38bdf8" },
-        { label: "E0b Recall", data: rarePC.map((r) => r.E0b_R), backgroundColor: "#f87171" },
-        { label: "E1 Recall", data: rarePC.map((r) => r.E1_R), backgroundColor: "#34d399" }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1.05 } } }
-  });
-
   function renderPerClassTable(rareOnly) {
     const rows = rareOnly ? rarePC : mergedPC;
     document.getElementById("perClassTable").innerHTML = `
@@ -417,9 +292,7 @@
   renderPerClassTable(false);
   document.getElementById("filterRareOnly").onchange = (e) => renderPerClassTable(e.target.checked);
 
-  // =========================================================================
-  // 7. EVALUATION (Stability, PR-AUC, Confusion Matrix)
-  // =========================================================================
+  // 7. EVALUATION
   const stab = D.stability_e1 || [];
   if (stab.length) {
     const vals = stab.map((r) => r.Macro_F1);
@@ -441,18 +314,17 @@
     </tbody>`;
 
   const prAuc = D.pr_auc || [];
-  new Chart(document.getElementById("prAucChart"), {
-    type: "bar",
-    data: {
-      labels: prAuc.map((r) => r.Class),
-      datasets: [{
-        label: "PR-AUC (OvR)",
-        data: prAuc.map((r) => r.PR_AUC),
-        backgroundColor: prAuc.map((r) => r.Is_Rare ? "#f87171" : "#818cf8")
-      }]
-    },
-    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 1.0 } } }
-  });
+  document.getElementById("prAucTable").innerHTML = `
+    <thead><tr><th>Lớp</th><th class="num">PR-AUC (OvR)</th><th>Nhóm</th></tr></thead>
+    <tbody>
+      ${prAuc.map((r) => `
+        <tr class="${r.Is_Rare ? "rare-row" : ""}">
+          <td><strong>${r.Class}</strong></td>
+          <td class="num"><strong>${fmtDec(r.PR_AUC)}</strong></td>
+          <td>${r.Is_Rare ? '<span class="badge-rare">Lớp hiếm</span>' : "Thường / Trung bình"}</td>
+        </tr>
+      `).join("")}
+    </tbody>`;
 
   const pairs = D.confusion_pairs || [];
   document.getElementById("confusionPairsTable").innerHTML = `

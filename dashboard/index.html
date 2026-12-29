@@ -4,10 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NF-ToN-IoT-v2 Research Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -23,17 +19,17 @@
 
       <nav class="nav-list" id="navList">
         <div class="nav-group-label">Tổng quan &amp; Dữ liệu</div>
-        <button class="nav-item active" data-tab="overview"><span class="dot"></span>Tổng quan dự án</button>
-        <button class="nav-item" data-tab="eda"><span class="dot"></span>Dữ liệu &amp; EDA (Tuần 2–3)</button>
+        <button class="nav-item active" data-tab="overview">Tổng quan dự án</button>
+        <button class="nav-item" data-tab="eda">Dữ liệu &amp; EDA (Tuần 2–3)</button>
 
         <div class="nav-group-label">Kết quả từng mô hình</div>
-        <button class="nav-item" data-tab="e0"><span class="dot"></span>E0 — Baseline</button>
-        <button class="nav-item" data-tab="e0b"><span class="dot"></span>E0b — Class Weighting</button>
-        <button class="nav-item" data-tab="e1"><span class="dot"></span>E1 — Random Under-Sampling</button>
+        <button class="nav-item" data-tab="e0">E0 — Baseline</button>
+        <button class="nav-item" data-tab="e0b">E0b — Class Weighting</button>
+        <button class="nav-item" data-tab="e1">E1 — Random Under-Sampling</button>
 
         <div class="nav-group-label">Đối chiếu &amp; Phân tích lỗi</div>
-        <button class="nav-item" data-tab="compare"><span class="dot"></span>So sánh các Model</button>
-        <button class="nav-item" data-tab="evaluation"><span class="dot"></span>Độ ổn định &amp; Phân tích lỗi (RQ3)</button>
+        <button class="nav-item" data-tab="compare">So sánh các Model</button>
+        <button class="nav-item" data-tab="evaluation">Độ ổn định &amp; Phân tích lỗi (RQ3)</button>
       </nav>
     </aside>
 
@@ -44,8 +40,8 @@
           <p id="pageSubtitle">Phát hiện xâm nhập đa lớp trên 16,94 triệu luồng mạng NF-ToN-IoT-v2</p>
         </div>
         <div class="topbar-badges">
-          <span class="badge badge-blue">41 NetFlow v2 Features</span>
-          <span class="badge badge-purple">10 Attack Classes</span>
+          <span class="badge">41 NetFlow v2 Features</span>
+          <span class="badge">10 Attack Classes</span>
         </div>
       </header>
 
@@ -53,22 +49,12 @@
       <section class="tab-panel active" id="tab-overview">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Hiệu năng tổng thể trên tập Test (3.388.100 mẫu)</h3>
-              <span class="card-tag">E0 vs E0b vs E1</span>
-            </div>
-            <div class="chart-box"><canvas id="overviewBarChart"></canvas></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng tổng hợp hiệu năng trên tập Test (3.388.100 mẫu)</h3>
+            <span class="card-tag">E0 vs E0b vs E1</span>
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Thời gian huấn luyện (giây)</h3>
-              <span class="card-tag">E1 nhanh gấp ~9.1x</span>
-            </div>
-            <div class="chart-box"><canvas id="overviewTimeChart"></canvas></div>
-          </div>
+          <div class="table-wrap"><table class="excel-table" id="overviewTable"></table></div>
         </div>
 
         <div class="card">
@@ -113,21 +99,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h3>Phân bố 10 lớp trong bộ dữ liệu NF-ToN-IoT-v2</h3>
-            <div class="toggle-group">
-              <button class="btn-sm active" id="btnEdaLinear">Tuyến tính</button>
-              <button class="btn-sm" id="btnEdaLog">Log10</button>
-            </div>
-          </div>
-          <div class="chart-box chart-tall"><canvas id="edaDistChart"></canvas></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Bảng thống kê mất cân bằng lớp (Imbalance Ratio)</h3>
+            <h3>Bảng thống kê phân bố 10 lớp &amp; Mất cân bằng lớp (Imbalance Ratio)</h3>
             <span class="card-tag">3 lớp hiếm (&lt; 0.5%): backdoor, mitm, ransomware</span>
           </div>
-          <div class="table-wrap"><table id="edaTable"></table></div>
+          <div class="table-wrap"><table class="excel-table" id="edaTable"></table></div>
         </div>
       </section>
 
@@ -143,27 +118,18 @@
 
         <div class="kpi-grid" id="e0KpiGrid"></div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Precision / Recall / F1 theo từng lớp — E0 (Baseline)</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="e0PerClassChart"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Confusion Matrix — E0 Baseline (Nhấn để phóng to)</h3>
-            </div>
-            <div class="figure-preview" id="e0CmFigure"></div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="card-header">
             <h3>Bảng chi tiết hiệu năng 10 lớp trên tập Test — E0</h3>
           </div>
-          <div class="table-wrap"><table id="e0Table"></table></div>
+          <div class="table-wrap"><table class="excel-table" id="e0Table"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Confusion Matrix — E0 Baseline (Nhấn để phóng to)</h3>
+          </div>
+          <div class="figure-preview figure-narrow" id="e0CmFigure"></div>
         </div>
       </section>
 
@@ -179,27 +145,18 @@
 
         <div class="kpi-grid" id="e0bKpiGrid"></div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Precision / Recall / F1 theo từng lớp — E0b (Class Weighting)</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="e0bPerClassChart"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Confusion Matrix — E0b Class Weighting (Nhấn để phóng to)</h3>
-            </div>
-            <div class="figure-preview" id="e0bCmFigure"></div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="card-header">
             <h3>Bảng chi tiết 10 lớp &amp; Chênh lệch so với E0 (Δ Precision / Δ Recall / Δ F1)</h3>
           </div>
-          <div class="table-wrap"><table id="e0bTable"></table></div>
+          <div class="table-wrap"><table class="excel-table" id="e0bTable"></table></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Confusion Matrix — E0b Class Weighting (Nhấn để phóng to)</h3>
+          </div>
+          <div class="figure-preview figure-narrow" id="e0bCmFigure"></div>
         </div>
       </section>
 
@@ -218,6 +175,30 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
+              <h3>Khảo sát ngưỡng cắt RUS trên tập Validation</h3>
+              <span class="card-tag">Tối ưu: Cap = 250.000</span>
+            </div>
+            <div class="table-wrap"><table class="excel-table" id="rusTuningTable"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Số lượng mẫu tập Train trước và sau RUS (Cap = 250.000)</h3>
+            </div>
+            <div class="table-wrap"><table class="excel-table" id="rusCountsTable"></table></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Bảng chi tiết hiệu năng 10 lớp trên tập Test — E1 (RUS)</h3>
+          </div>
+          <div class="table-wrap"><table class="excel-table" id="e1Table"></table></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
               <h3>Confusion Matrix — E1 Random Under-Sampling (Nhấn để phóng to)</h3>
             </div>
             <div class="figure-preview" id="e1CmFigure"></div>
@@ -230,37 +211,6 @@
             <div class="figure-preview" id="e1RareFigure"></div>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Khảo sát ngưỡng cắt RUS trên tập Validation</h3>
-            <span class="card-tag">Tối ưu: Cap = 250.000</span>
-          </div>
-          <div class="table-wrap"><table id="rusTuningTable"></table></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>Số lượng mẫu tập Train trước và sau RUS (Cap = 250.000)</h3>
-            </div>
-            <div class="table-wrap"><table id="rusCountsTable"></table></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>Precision / Recall / F1 theo từng lớp — E1 (RUS)</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="e1PerClassChart"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3>Bảng chi tiết hiệu năng 10 lớp trên tập Test — E1 (RUS)</h3>
-          </div>
-          <div class="table-wrap"><table id="e1Table"></table></div>
-        </div>
       </section>
 
       <!-- TAB 6: COMPARE MODELS -->
@@ -270,23 +220,7 @@
             <h3>Bảng so sánh tổng hợp 3 chiến lược cốt lõi (E0, E0b, E1)</h3>
             <span class="card-tag">Cùng tập Test cố định 3.388.100 mẫu</span>
           </div>
-          <div class="table-wrap"><table id="overallTable"></table></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h3>So sánh F1-Score theo từng lớp: E0 vs E0b vs E1</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="perClassF1Chart"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h3>So sánh Recall 3 lớp hiếm: E0 vs E0b vs E1</h3>
-            </div>
-            <div class="chart-box chart-tall"><canvas id="rareRecallCompareChart"></canvas></div>
-          </div>
+          <div class="table-wrap"><table class="excel-table" id="overallTable"></table></div>
         </div>
 
         <div class="card">
@@ -296,7 +230,7 @@
               <input type="checkbox" id="filterRareOnly" /> Chỉ hiển thị 3 lớp hiếm
             </label>
           </div>
-          <div class="table-wrap"><table id="perClassTable"></table></div>
+          <div class="table-wrap"><table class="excel-table" id="perClassTable"></table></div>
         </div>
       </section>
 
@@ -308,14 +242,14 @@
               <h3>Kiểm tra độ ổn định E1 (3 giá trị Seed)</h3>
               <span class="card-tag" id="stabilitySummaryTag"></span>
             </div>
-            <div class="table-wrap"><table id="stabilityTable"></table></div>
+            <div class="table-wrap"><table class="excel-table" id="stabilityTable"></table></div>
           </div>
 
           <div class="card">
             <div class="card-header">
               <h3>Per-class PR-AUC (One-vs-Rest — Test Set)</h3>
             </div>
-            <div class="chart-box"><canvas id="prAucChart"></canvas></div>
+            <div class="table-wrap"><table class="excel-table" id="prAucTable"></table></div>
           </div>
         </div>
 
@@ -325,7 +259,7 @@
               <h3>Top 15 cặp nhầm lẫn phổ biến nhất</h3>
               <span class="card-tag">Off-diagonal Errors</span>
             </div>
-            <div class="table-wrap"><table id="confusionPairsTable"></table></div>
+            <div class="table-wrap"><table class="excel-table" id="confusionPairsTable"></table></div>
           </div>
 
           <div class="card">
