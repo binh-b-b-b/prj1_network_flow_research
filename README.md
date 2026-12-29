@@ -82,12 +82,8 @@ Do kích thước dữ liệu lớn, các file dữ liệu gốc và `.parquet` 
 ## 5. Hướng dẫn sử dụng
 
 ### A. Chạy lại toàn bộ thực nghiệm (Notebooks `01` → `05`)
-Mở dự án bằng VS Code hoặc Jupyter, chọn kernel `.venv` và chạy tuần tự 5 notebook theo đúng thứ tự:
-1. `notebooks/01_data_audit_eda.ipynb` — Kiểm toán chất lượng dữ liệu, xuất bảng phân bố 10 lớp và biểu đồ EDA vào `reports/`.
-2. `notebooks/02_data_preprocessing.ipynb` — Làm sạch (`inf/-inf → NaN → 0`), giữ nguyên outliers/duplicates, chia `train_set.parquet`, `val_set.parquet`, `test_set.parquet` vào `data/processed/`.
-3. `notebooks/03_baseline_and_class_weighting.ipynb` — Huấn luyện `E0` và `E0b`, lưu kết quả và Confusion Matrix vào `results/week4/`.
-4. `notebooks/04_rus_experiment.ipynb` — Tìm ngưỡng cắt RUS tối ưu trên Validation, huấn luyện `E1`, lưu mô hình và kết quả vào `results/week5/`.
-5. `notebooks/05_final_evaluation.ipynb` — Kiểm tra độ ổn định 3 seed (`42, 123, 2026`), tính Per-class PR-AUC và trích xuất Top 15 cặp nhầm lẫn vào `results/week6_7/` và `results/week7/`.
+Mở dự án bằng VS Code hoặc Jupyter, chọn kernel `.venv` và chạy tuần tự 5 notebook theo thứ tự `01` → `05`.
+Xem hướng dẫn chi tiết đầu vào/đầu ra từng notebook tại: [`notebooks/README.md`](notebooks/README.md).
 
 ### B. Xem kết quả trên trang Dashboard tương tác
 1. **(Nếu vừa chạy lại notebook)** Cập nhật dữ liệu mới nhất cho Dashboard:
